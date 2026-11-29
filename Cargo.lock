@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "neuralnet"
+name = "mmx"
 version = "0.1.0"
