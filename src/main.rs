@@ -1,4 +1,4 @@
-use mmx::matrix::{read_nums, mx_org, mx_sub};
+use mmx::matrix::{read_nums, mx_org, mx_sub, mx_add, mx_mul};
 fn main() {
     let mx_a: Vec<f64> = vec![
         124.1, 452.7,

@@ -52,7 +52,7 @@ pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
     if mx_a.cols != mx_b.rows {
         return Err(String::from("Matrix dimensions do not match"));
     }
-    let mut nums_c: Vec<f64> = vec![];
+    let mut nums_c: Vec<f64> = Vec::with_capacity(mx_a.rows * mx_b.cols);
     let rows_c = mx_a.rows;
     let cols_c = mx_b.cols;
     for i in 0..rows_c {
@@ -66,8 +66,8 @@ pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
     }
     let mx_c = Matrix {
         nums: nums_c,
-        rows: rows_c,
-        cols: cols_c,
+        rows: mx_a.rows,
+        cols: mx_b.cols,
     };
     return Ok(mx_c);
 }
@@ -76,7 +76,7 @@ pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
     if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
         return Err(String::from("Matrix dimensions do not match"));
     }
-    let mut nums_c: Vec<f64> = vec![];
+    let mut nums_c: Vec<f64> = Vec::with_capacity(mx_a.nums.len());
     for i in 0..mx_a.nums.len() {
         let sum: f64 = mx_a.nums[i] + mx_b.nums[i];
         nums_c.push(sum);
@@ -93,7 +93,7 @@ pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
     if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
         return Err(String::from("Matrix dimensions do not match"));
     }
-    let mut nums_c: Vec<f64> = vec![];
+    let mut nums_c: Vec<f64> = Vec::with_capacity(mx_a.nums.len());
     for i in 0..mx_a.nums.len() {
         let sum: f64 = mx_a.nums[i] - mx_b.nums[i];
         nums_c.push(sum);
