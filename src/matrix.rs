@@ -1,3 +1,5 @@
+use crate::matrix;
+
 pub struct Matrix {
     pub rows: usize,
     pub cols: usize,
@@ -34,5 +36,36 @@ pub fn mx_org (nums: Vec<i32>) -> Matrix {
         rows,
         cols,
     };
-    return matrix;
+    matrix
+}
+
+/// 1. Check if matrices are compatible X
+/// 2. Return an error if incompatible X
+/// 3. Determine the result dimensions X
+/// 4. Create a vector for the results X
+/// 5. Perform multiplication X
+/// 6. Construct the new matrix X
+/// 7. Return the new matrix X
+pub fn mmx(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
+    if mx_a.cols != mx_b.rows {
+        return Err(String::from("Matrix dimensions do not match"));
+    }
+    let mut nums_c: Vec<i32> = vec![];
+    let rows_c = mx_a.rows;
+    let cols_c = mx_b.cols;
+    for i in 0..rows_c {
+        for j in 0..cols_c {
+            let mut sum = 0;
+            for k in 0..mx_a.cols {
+                sum += mx_a.nums[i * mx_a.cols + k] * mx_b.nums[k * mx_b.cols + j];
+            }
+            nums_c.push(sum);
+        }
+    }
+    let mx_c = Matrix {
+        nums: nums_c,
+        rows: rows_c,
+        cols: cols_c,
+    };
+    return Ok(mx_c);
 }
