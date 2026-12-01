@@ -105,3 +105,15 @@ pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
     };
     return Ok(mx_c);
 }
+
+pub fn mx_req(rows: usize, cols: usize, nums: Vec<f64>) -> Result<Matrix, String> {
+    if rows * cols != nums.len() {
+        return Err(String::from("Number of elements does not match requested dimensions"));
+    }
+    let mx = Matrix {
+        rows,
+        cols,
+        nums,
+    };
+    return Ok(mx)
+}
