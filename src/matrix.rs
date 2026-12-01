@@ -1,7 +1,7 @@
 pub struct Matrix {
     pub rows: usize,
     pub cols: usize,
-    pub nums: Vec<i32>,
+    pub nums: Vec<f64>,
 }
 
 pub fn read_nums(matrix: &Matrix) {
@@ -19,9 +19,9 @@ pub fn read_nums(matrix: &Matrix) {
         println!(" ");
     }
 }
-/// Creates a matrix from a vector of integers,
+/// Creates a matrix from a vector of float ints,
 /// automatically choosing dimensions closest to a square.
-pub fn mx_org (nums: Vec<i32>) -> Matrix {
+pub fn mx_org (nums: Vec<f64>) -> Matrix {
     let vec_len = nums.len();
     let mut rows = 1;
     let mut cols = vec_len;
@@ -48,16 +48,16 @@ pub fn mx_org (nums: Vec<i32>) -> Matrix {
 /// 5. Perform multiplication X
 /// 6. Construct the new matrix X
 /// 7. Return the new matrix X
-pub fn mmx(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
+pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
     if mx_a.cols != mx_b.rows {
         return Err(String::from("Matrix dimensions do not match"));
     }
-    let mut nums_c: Vec<i32> = vec![];
+    let mut nums_c: Vec<f64> = vec![];
     let rows_c = mx_a.rows;
     let cols_c = mx_b.cols;
     for i in 0..rows_c {
         for j in 0..cols_c {
-            let mut sum = 0;
+            let mut sum: f64 = 0.0;
             for k in 0..mx_a.cols {
                 sum += mx_a.nums[i * mx_a.cols + k] * mx_b.nums[k * mx_b.cols + j];
             }
@@ -68,6 +68,40 @@ pub fn mmx(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
         nums: nums_c,
         rows: rows_c,
         cols: cols_c,
+    };
+    return Ok(mx_c);
+}
+
+pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
+    if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
+        return Err(String::from("Matrix dimensions do not match"));
+    }
+    let mut nums_c: Vec<f64> = vec![];
+    for i in 0..mx_a.nums.len() {
+        let sum: f64 = mx_a.nums[i] + mx_b.nums[i];
+        nums_c.push(sum);
+    }
+    let mx_c = Matrix {
+        nums: nums_c,
+        rows: mx_a.rows,
+        cols: mx_b.cols,
+    };
+return Ok(mx_c);
+}
+
+pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
+    if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
+        return Err(String::from("Matrix dimensions do not match"));
+    }
+    let mut nums_c: Vec<f64> = vec![];
+    for i in 0..mx_a.nums.len() {
+        let sum: f64 = mx_a.nums[i] - mx_b.nums[i];
+        nums_c.push(sum);
+    }
+    let mx_c =  Matrix {
+        nums: nums_c,
+        rows: mx_a.rows,
+        cols: mx_b.cols,
     };
     return Ok(mx_c);
 }
