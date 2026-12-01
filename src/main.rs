@@ -8,6 +8,6 @@ fn main() {
 
     match mx_c {
         Ok(mx_c) => read_nums(&mx_c),
-        Err(err) => println!("No Workie"),
+        Err(err) => println!("{err}"),
     }
 }

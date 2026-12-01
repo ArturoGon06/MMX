@@ -1,5 +1,3 @@
-use crate::matrix;
-
 pub struct Matrix {
     pub rows: usize,
     pub cols: usize,
