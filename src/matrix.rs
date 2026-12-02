@@ -4,7 +4,7 @@ pub struct Matrix {
     pub nums: Vec<f64>,
 }
 
-pub fn read_nums(matrix: &Matrix) {
+pub fn mx_print(matrix: &Matrix) {
     let mut length = 0;
     for i in &matrix.nums {
         let len = i.to_string().len();
@@ -69,7 +69,7 @@ pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
         rows: mx_a.rows,
         cols: mx_b.cols,
     };
-    return Ok(mx_c);
+    Ok(mx_c)
 }
 
 pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
@@ -86,7 +86,7 @@ pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
         rows: mx_a.rows,
         cols: mx_b.cols,
     };
-return Ok(mx_c);
+Ok(mx_c)
 }
 
 pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
@@ -103,7 +103,7 @@ pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String> {
         rows: mx_a.rows,
         cols: mx_b.cols,
     };
-    return Ok(mx_c);
+    Ok(mx_c)
 }
 
 pub fn mx_req(rows: usize, cols: usize, nums: Vec<f64>) -> Result<Matrix, String> {
@@ -115,5 +115,5 @@ pub fn mx_req(rows: usize, cols: usize, nums: Vec<f64>) -> Result<Matrix, String
         cols,
         nums,
     };
-    return Ok(mx)
+    Ok(mx)
 }
