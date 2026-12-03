@@ -1,10 +1,11 @@
 use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
-use mmx::rng::{mx_rngu, State};
+use mmx::rng::{mx_rngu, mx_seed, mx_rngf, State};
 
 fn main() {
-    let mut state = State { init: 2, inc: 1 };
+    let mut state = State { init: 2, inc: 1, };
+    mx_seed(&mut state, 42, 54);
     for _i in 0..10 {
-        let roll = mx_rngu(&mut state);
+        let roll = mx_rngf(&mut state);
         println!("Roll: {roll}");
     }
 }

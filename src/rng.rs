@@ -1,8 +1,20 @@
 
+
+const MAX_INV: f64 = 1.0 / (u32::MAX as f64 + 1.0);
+
 pub struct State {
     pub init: u64,
     pub inc: u64,
 }
+
+pub fn mx_seed(state: &mut State, seed: u64, seq: u64) {
+    state.init = 0;
+    state.inc = (seq << 1) | 1;
+    mx_rngu(state);
+    state.init = seed.wrapping_add(state.init);
+    mx_rngu(state);
+}
+
 
 pub fn mx_rngu(state: &mut State) -> u32 {
     let oldstate = state.init;
@@ -13,5 +25,5 @@ pub fn mx_rngu(state: &mut State) -> u32 {
 }
 
 pub fn mx_rngf(state: &mut State) -> f64 {
-    //
+    mx_rngu(state) as f64 * MAX_INV
 }
