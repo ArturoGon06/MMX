@@ -27,3 +27,12 @@ pub fn mx_rngu(state: &mut State) -> u32 {
 pub fn mx_rngf(state: &mut State) -> f64 {
     mx_rngu(state) as f64 * MAX_INV
 }
+
+pub fn mx_rngfn (state: &mut State) -> f64 {
+    let rounds = 5;
+    let mut result: f64 = 0.0;
+    for _i in 0..rounds {
+        result += mx_rngf(state);
+    }
+    result
+}
