@@ -52,16 +52,14 @@ pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, String>{
     if mx_a.cols != mx_b.rows {
         return Err(String::from("Matrix dimensions do not match"));
     }
-    let mut nums_c: Vec<f64> = Vec::with_capacity(mx_a.rows * mx_b.cols);
+    let mut nums_c: Vec<f64> = vec!(0.0; mx_a.rows * mx_b.cols);
     let rows_c = mx_a.rows;
     let cols_c = mx_b.cols;
     for i in 0..rows_c {
-        for j in 0..cols_c {
-            let mut sum: f64 = 0.0;
-            for k in 0..mx_a.cols {
-                sum += mx_a.nums[i * mx_a.cols + k] * mx_b.nums[k * mx_b.cols + j];
+        for k in 0..cols_c {
+            for j in 0..mx_a.cols {
+                nums_c[i * cols_c + j] += mx_a.nums[i * mx_a.cols + k] * mx_b.nums[k * mx_b.cols + j];
             }
-            nums_c.push(sum);
         }
     }
     let mx_c = Matrix {

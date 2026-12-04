@@ -1,19 +1,20 @@
-// use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
-use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
-use mmx::plot::{plt_hist};
-fn main(){
-    let mut data: Vec<f64> = vec![0.0f64; 1000000];
+use std::time::Instant;
+use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
+ use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
+// use mmx::plot::{plt_hist};
+
+/*fn main(){
+    let mut data = vec![0.0f64; 1_000_000];
     let mut state = State { init: 2, inc: 1 };
     mx_seed(&mut state,42, 54);
-    for i in 0..data.len() {
-        data[i] = mx_rngf(&mut state);
+    for i in 0...data.len() {
+        data[i] = mx_rngf(&mut state).sqrt();
     }
     match plt_hist(&data) {
         Ok(()) => println!(),
         Err(e) => println!("plt data corrupted: {}", e),
     }
-}
-
+} */
 
 /*
 fn main() {
@@ -45,20 +46,24 @@ fn main() {
 }
 */
 
-/* fn main() {
-    let mx_a: Vec<f64> = vec![
-        124.1, 452.7, -32.5, 87.2,
-    ];
-    let mx_b: Vec<f64> = vec![
-        124.1, 452.7, -32.5, 87.2,
-    ];
+ fn main() {
+     let mut state = State { init: 2, inc: 1 };
+     mx_seed(&mut state, 43, 54);
+     let size: usize  = 1024 * 1024;
+
+    let mut mx_a: Vec<f64> = Vec::with_capacity(size);
+     for _ in 0..size {
+         mx_a.push(mx_rngfn(&mut state));
+     }
+    let mut mx_b: Vec<f64> = Vec::with_capacity(size);
+     for _ in 0..size {
+         mx_b.push(mx_rngfn(&mut state));
+     }
+
     let mx_a = mx_org(mx_a);
     let mx_b = mx_org(mx_b);
-
-    let mx_c = mx_mul(&mx_b, &mx_a);
-    match mx_c {
-        Ok(result) => mx_print(&result),
-        Err(err) => println!("{err}"),
-    }
+     let start = Instant::now();
+    let mx_c = mx_mul(&mx_b, &mx_a).unwrap();
+     std::hint::black_box(&mx_c);
+    println!("Time elapsed {:?}", start.elapsed());
 }
- */
