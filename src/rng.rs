@@ -1,5 +1,3 @@
-
-
 const MAX_INV: f64 = 1.0 / (u32::MAX as f64 + 1.0);
 
 pub struct State {

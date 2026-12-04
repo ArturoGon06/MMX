@@ -1,6 +1,21 @@
-use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
+// use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
 use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
+use mmx::plot::{plt_hist};
+fn main(){
+    let mut data: Vec<f64> = vec![0.0f64; 1000000];
+    let mut state = State { init: 2, inc: 1 };
+    mx_seed(&mut state,42, 54);
+    for i in 0..data.len() {
+        data[i] = mx_rngf(&mut state);
+    }
+    match plt_hist(&data) {
+        Ok(()) => println!(),
+        Err(e) => println!("plt data corrupted: {}", e),
+    }
+}
 
+
+/*
 fn main() {
     let mut state = State { init: 2, inc: 1, };
     mx_seed(&mut state, 42, 54);
@@ -9,6 +24,7 @@ fn main() {
         println!("Roll: {roll}");
     }
 }
+*/
 
 /* fn main() {
     let mx_a: Vec<f64> = vec![
