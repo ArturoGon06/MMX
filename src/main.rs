@@ -1,6 +1,6 @@
 use std::time::Instant;
 use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
- use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
+use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
 // use mmx::plot::{plt_hist};
 
 /*fn main(){
