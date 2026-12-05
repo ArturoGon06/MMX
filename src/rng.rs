@@ -32,5 +32,72 @@ pub fn mx_rngfn (state: &mut State) -> f64 {
     for _i in 0..rounds {
         result += mx_rngf(state);
     }
-    result
+    // centering the theoretical mean
+    result -= rounds as f64 * 0.5;
+    // scaling the theoretical standard deviation
+    let std_dev = (rounds as f64 / 12.0).sqrt();
+
+    result / std_dev
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn test_mx_rng_deterministic() {
+        let mut state_a = State { init: 2, inc: 1 };
+        mx_seed(&mut state_a, 42, 54);
+        let mut state_b = State { init: 2, inc: 1 };
+        mx_seed( & mut state_b,42, 54);
+        for _i in 0..100 {
+            assert_eq!(mx_rngf(&mut state_a), mx_rngf(&mut state_b));
+        }
+    }
+
+    #[test]
+    fn test_mx_rngf_range() {
+        let mut state = State { init: 2, inc: 1 };
+        mx_seed(&mut state, 42, 54);
+        for _i in 0..10_000 {
+            let num = mx_rngf(&mut state);
+                assert!(num >= 0.0 && num <= 1.0);
+        }
+    }
+
+    #[test]
+    fn test_mx_rng_different_seeds() {
+        let mut state_a = State { init: 2, inc: 1 };
+        mx_seed(&mut state_a, 42, 54);
+        let mut state_b = State { init: 2, inc: 1 };
+        mx_seed( & mut state_b,24, 54);
+        for _i in 0..100 {
+            assert_ne!(mx_rngf(&mut state_a), mx_rngf(&mut state_b));
+        }
+    }
+
+    #[test]
+    fn test_mx_rngfn_mean() {
+        let mut state = State { init: 2, inc: 1 };
+        mx_seed(&mut state, 42, 54);
+        let mut sum = 0.0;
+        for _i in 0..10_000 {
+            sum += mx_rngfn(&mut state);
+        }
+        let mean = sum / 10_000.0;
+        assert!(mean >= -0.05 && mean <= 0.5);
+    }
+
+    #[test]
+    fn test_mx_rngfn_variance() {
+        let mut state = State { init: 2, inc: 1 };
+        mx_seed(&mut state, 42, 54);
+        let mut sum = 0.0;
+        for _i in 0..10_000 {
+            sum += mx_rngfn(&mut state).powi(2);
+        }
+        let variance = sum / 10_000.0;
+        println!("Variance: {}", variance);
+        assert!(variance >= 0.95 && variance <= 1.05);
+
+    }
 }
