@@ -48,7 +48,7 @@ mod tests {
         let mut state_a = State { init: 2, inc: 1 };
         mx_seed(&mut state_a, 42, 54);
         let mut state_b = State { init: 2, inc: 1 };
-        mx_seed( & mut state_b,42, 54);
+        mx_seed(&mut state_b, 42, 54);
         for _i in 0..100 {
             assert_eq!(mx_rngf(&mut state_a), mx_rngf(&mut state_b));
         }
@@ -60,7 +60,7 @@ mod tests {
         mx_seed(&mut state, 42, 54);
         for _i in 0..10_000 {
             let num = mx_rngf(&mut state);
-                assert!(num >= 0.0 && num <= 1.0);
+            assert!(num >= 0.0 && num <= 1.0);
         }
     }
 
@@ -69,7 +69,7 @@ mod tests {
         let mut state_a = State { init: 2, inc: 1 };
         mx_seed(&mut state_a, 42, 54);
         let mut state_b = State { init: 2, inc: 1 };
-        mx_seed( & mut state_b,24, 54);
+        mx_seed(&mut state_b, 24, 54);
         for _i in 0..100 {
             assert_ne!(mx_rngf(&mut state_a), mx_rngf(&mut state_b));
         }
@@ -98,6 +98,5 @@ mod tests {
         let variance = sum / 10_000.0;
         println!("Variance: {}", variance);
         assert!(variance >= 0.95 && variance <= 1.05);
-
     }
 }

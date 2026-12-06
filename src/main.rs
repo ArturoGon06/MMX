@@ -1,6 +1,5 @@
-use std::time::Instant;
-use mmx::matrix::{mx_print, mx_org, mx_sub, mx_add, mx_mul, mx_req,};
-use mmx::rng::{mx_rngu, mx_seed, mx_rngf, mx_rngfn, State};
+use mmx::error::MXError;
+use mmx::matrix::{mx_print, mx_req, mx_transpose};
 // use mmx::plot::{plt_hist};
 
 /*fn main(){
@@ -46,24 +45,11 @@ fn main() {
 }
 */
 
- fn main() {
-     let mut state = State { init: 2, inc: 1 };
-     mx_seed(&mut state, 43, 54);
-     let size: usize  = 1024 * 1024;
-
-    let mut mx_a: Vec<f64> = Vec::with_capacity(size);
-     for _ in 0..size {
-         mx_a.push(mx_rngfn(&mut state));
-     }
-    let mut mx_b: Vec<f64> = Vec::with_capacity(size);
-     for _ in 0..size {
-         mx_b.push(mx_rngfn(&mut state));
-     }
-
-    let mx_a = mx_org(mx_a);
-    let mx_b = mx_org(mx_b);
-     let start = Instant::now();
-    let mx_c = mx_mul(&mx_b, &mx_a).unwrap();
-     std::hint::black_box(&mx_c);
-    println!("Time elapsed {:?}", start.elapsed());
+ fn main() -> Result<(), MXError> {
+     let mut mx_a = mx_req(2, 3, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0])?;
+     mx_print(&mx_a, 1);
+     println!();
+     mx_transpose(&mut mx_a);
+     mx_print(&mx_a, 1);
+     Ok(())
 }
