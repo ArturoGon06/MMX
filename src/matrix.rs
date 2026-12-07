@@ -1,4 +1,4 @@
-use crate::rng::{mx_rngfn, State};
+use crate::rng::{rng_fn, State};
 use crate::error::{MXError};
 
 fn mx_ix(row_ix: usize, col_ix: usize, matrix: &Matrix) -> usize {
@@ -158,7 +158,7 @@ pub fn mx_rand(rows: usize, cols: usize, state: &mut State) -> Result<Matrix, MX
     let nums = rows * cols;
     let mut mx_a: Vec<f64> = vec![];
     for _i in 0..nums {
-        mx_a.push(mx_rngfn(state));
+        mx_a.push(rng_fn(state, 12));
     }
     mx_req(rows, cols, mx_a)
 }
@@ -216,7 +216,7 @@ pub fn mx_transpose(matrix: &mut Matrix) {
 
 #[cfg(test)]
 mod tests {
-    use crate::rng::mx_seed;
+    use crate::rng::rng_seed;
     use super::*;
     #[test]
     fn test_mx_mul_rectangles() -> Result<(), MXError> {
@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn test_mx_rand_len() -> Result<(), MXError> {
         let mut state = State { init: 2, inc: 1 };
-        mx_seed(&mut state, 43, 54);
+        rng_seed(&mut state, 43, 54);
         let mx_a = mx_rand(3, 4, &mut state)?;
         assert_eq!(mx_a.rows, 3);
         assert_eq!(mx_a.cols, 4);

@@ -5,6 +5,7 @@ pub enum MXError {
     InvalidDimension,
     InvalidElementCount,
     NonFiniteValue,
+    EmptyData
 }
 
 impl fmt::Display for MXError {
@@ -12,7 +13,8 @@ impl fmt::Display for MXError {
         match self {
             MXError::InvalidDimension => write!(f, "Dimension mismatch"),
             MXError::InvalidElementCount => write!(f, "Element count is invalid"),
-            MXError::NonFiniteValue => write!(f, "An element is not finite")
+            MXError::NonFiniteValue => write!(f, "An element is not finite"),
+            MXError::EmptyData => write!(f, "Element is empty")
         }
     }
 }

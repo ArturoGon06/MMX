@@ -1,19 +1,26 @@
-use mmx::error::MXError;
-use mmx::matrix::{mx_print, mx_req, mx_transpose};
-// use mmx::plot::{plt_hist};
+//use mmx::error::MXError;
+//use mmx::matrix::{mx_print, mx_req, mx_transpose};
+use mmx::rng::{State, rng_seed, rng_stat, rng_fn_new};
+use mmx::plot::{plt_hist};
 
-/*fn main(){
-    let mut data = vec![0.0f64; 1_000_000];
+fn main(){
+    // rng gen
+    let mut data = vec![0.0f64; 10_000_000];
     let mut state = State { init: 2, inc: 1 };
-    mx_seed(&mut state,42, 54);
-    for i in 0...data.len() {
-        data[i] = mx_rngf(&mut state).sqrt();
+    rng_seed(&mut state, 42, 54);
+    for i in 0..data.len() {
+        data[i] = rng_fn_new(&mut state);
     }
+    // actual plotting
     match plt_hist(&data) {
-        Ok(()) => println!(),
-        Err(e) => println!("plt data corrupted: {}", e),
+        Ok(()) => {},
+        Err(e) => println!("plt data corrupted: {e}"),
     }
-} */
+    match rng_stat(&data) {
+        Ok(_stats) => {},
+        Err(e) => println!("{e}"),
+    }
+}
 
 /*
 fn main() {
@@ -45,7 +52,8 @@ fn main() {
 }
 */
 
- fn main() -> Result<(), MXError> {
+/*
+fn main() -> Result<(), MXError> {
      let mut mx_a = mx_req(2, 3, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0])?;
      mx_print(&mx_a, 1);
      println!();
@@ -53,3 +61,4 @@ fn main() {
      mx_print(&mx_a, 1);
      Ok(())
 }
+ */
