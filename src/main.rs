@@ -1,6 +1,6 @@
 //use mmx::error::MXError;
 //use mmx::matrix::{mx_print, mx_req, mx_transpose};
-use mmx::rng::{State, rng_seed, rng_stat, rng_fn_new, Layers, calc_layer, LAYER_COUNT};
+use mmx::rng::{State, rng_seed, rng_stat, rng_zigg, Layers, calc_layer, LAYER_COUNT};
 use mmx::plot::{plt_hist};
 
 fn main(){
@@ -11,7 +11,7 @@ fn main(){
     rng_seed(&mut state, 42, 54);
     calc_layer(&mut layer);
     for i in 0..data.len() {
-        data[i] = rng_fn_new(&mut state, &mut layer);
+        data[i] = rng_zigg(&mut state, &mut layer);
     }
     // actual plotting
     match plt_hist(&data) {

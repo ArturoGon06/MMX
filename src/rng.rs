@@ -69,7 +69,7 @@ fn prob_dense_inv(y: f64) -> f64 {
     y
 }
 
-pub fn rng_fn_new(state: &mut State, layer: &Layers) -> f64 {
+pub fn rng_zigg(state: &mut State, layer: &Layers) -> f64 {
     loop {
         let roll = rng_u(state);
         let lay_ix = (roll >> 1) as usize & LAY_MASK;
