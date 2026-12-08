@@ -1,10 +1,14 @@
 use crate::error::MXError;
 const MAX_INV: f64 = 1.0 / (u32::MAX as f64 + 1.0);
-const CUTOFF: f64 = 1.0;
-const LAYER_COUNT: usize = 2;
+const _CUTOFF: f64 = 1.0;
 const X_LIM: f64 = 8.0;
 const Y_LIM: f64 = 1.0;
 const SEARCH_ROUNDS: u32 = 32;
+const LAYER_BITS: usize = 8;
+pub const LAYER_COUNT: usize = 1 << LAYER_BITS;
+const LAY_BITS: usize = 8;
+const LAY_MASK: usize = (1 << LAY_BITS) - 1;
+
 pub struct State {
     pub init: u64,
     pub inc: u64,
@@ -19,9 +23,9 @@ pub struct Stats {
     pub kurt: f64,
 }
 
-struct Idk {
-    lay_xs: f64 = [0.0f64; LAYER_COUNT + 1];
-    lay_ys: f64 = [0.0f64; LAYER_COUNT + 1];
+pub struct Layers {
+    pub lay_xs: [f64; LAYER_COUNT + 1],
+    pub lay_ys: [f64; LAYER_COUNT + 1],
 }
 
 pub fn rng_seed(state: &mut State, seed: u64, seq: u64) {
@@ -31,7 +35,6 @@ pub fn rng_seed(state: &mut State, seed: u64, seq: u64) {
     state.init = seed.wrapping_add(state.init);
     rng_u(state);
 }
-
 
 pub fn rng_u(state: &mut State) -> u32 {
     let oldstate = state.init;
@@ -58,24 +61,67 @@ pub fn rng_fn(state: &mut State, rounds: usize) -> f64 {
     result / std_dev
 }
 fn prob_dens(x: f64) -> f64 {
-    let x = 1.0 - x;
+    let x = (-0.5 * x * x).exp();
     x
 }
+fn prob_dense_inv(y: f64) -> f64 {
+    let y = (-2.0 * y.ln()).sqrt();
+    y
+}
 
-pub fn rng_fn_new(state: &mut State) -> f64 {
-
-    lay_xs[0] = X_LIM;
-
+pub fn rng_fn_new(state: &mut State, layer: &Layers) -> f64 {
     loop {
-        let lay_ix = (rng_u(state)) as usize  % LAYER_COUNT;
-        let x = rng_f(state) * lay_xs[lay_ix];
+        let roll = rng_u(state);
+        let lay_ix = (roll >> 1) as usize & LAY_MASK;
+        let x = (roll >> 9) as f64 / 8388608.0 * layer.lay_xs[lay_ix];
 
-        let lay_h = lay_ys[lay_ix + 1] - lay_ys[lay_ix];
-        let y = lay_ys[lay_ix] + rng_f(state) * lay_h;
+        let lay_h = layer.lay_ys[lay_ix + 1] - layer.lay_ys[lay_ix];
+        let y = layer.lay_ys[lay_ix] + rng_f(state) * lay_h;
 
         if y < prob_dens(x) {
-            return x;
+            if roll & 1 == 0 {
+                return x;
+            } else {
+                return -x;
+            }
         }
+    }
+}
+
+pub fn calc_layer(layer: &mut Layers) {
+    layer.lay_ys[0] = 0.0;
+    layer.lay_xs[0] = X_LIM;
+    let mut area_min = 0.0;
+    let mut area_max = X_LIM * Y_LIM / LAYER_COUNT as f64;
+    for _i in 0..SEARCH_ROUNDS {
+        let area = (area_min + area_max) * 0.5;
+        // figure out if area is too big or too small
+        let mut final_height = 0.0;
+        for j in 0..LAYER_COUNT {
+            let lay_width = layer.lay_xs[j];
+            let lay_height = area / lay_width;
+            layer.lay_ys[j + 1] = layer.lay_ys[j] + lay_height;
+            final_height = layer.lay_ys[j + 1];
+            if final_height > Y_LIM {
+                break;
+            }
+            let x = prob_dense_inv(layer.lay_ys[j + 1]);
+            layer.lay_xs[j + 1] = x.min(X_LIM);
+        }
+        // updates area bounds
+        if final_height > Y_LIM {
+            area_max = area;
+        } else {
+            area_min = area;
+        }
+    }
+    // final pass with an area that's never too small
+    for j in 0..LAYER_COUNT {
+        let lay_height = area_max / layer.lay_xs[j];
+        let y = layer.lay_ys[j] + lay_height;
+        layer.lay_ys[j + 1] = y.min(Y_LIM);
+        let x = prob_dense_inv(layer.lay_ys[j + 1]);
+        layer.lay_xs[j + 1] = x.min(X_LIM);
     }
 }
 pub fn rng_stat(data: &[f64]) -> Result<Stats, MXError> {
@@ -105,8 +151,9 @@ pub fn rng_stat(data: &[f64]) -> Result<Stats, MXError> {
         var += dev_sq; // simply squared
         kurt += dev_sq * dev_sq; // to the power of 4
     }
-    kurt /= data.len() as f64;
     var /= data.len() as f64;
+    kurt /= data.len() as f64;
+    kurt = kurt / (var * var) -3.0;
     let std = var.sqrt();
     println!("Range is: [{x_min:.1}, {x_max:.1}] | Mean: {mean:.3} | Std: {std:.3} | Var: {var:.3} | Kurt: {kurt:.3}");
     let stats = Stats {
