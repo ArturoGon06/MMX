@@ -1,0 +1,61 @@
+use crate::error::MXError;
+
+pub struct Tensor {
+    pub shape: Vec<usize>,
+    pub data: Vec<f64>,
+}
+
+pub fn ten_new(shape: Vec<usize>, data: Vec<f64>) -> Result<Tensor, MXError> {
+    let mut acc: usize = 1;
+    for i in 0..shape.len() {
+        acc = acc.checked_mul(shape[i]).ok_or(MXError::OverFlow)?;
+    }
+    if acc != data.len() {
+        return Err(MXError::InvalidElementCount);
+    }
+    let ten = Tensor {
+        shape,
+        data,
+    };
+    Ok(ten)
+}
+
+pub fn ten_stride(shape: &[usize]) -> Result<Vec<usize>, MXError> {
+    let mut acc: usize = 1;
+    let mut stride_data: Vec<usize> = vec![0; shape.len()];
+    for i in (0..shape.len()).rev() {
+        stride_data[i] = acc;
+        acc = shape[i].checked_mul(acc).ok_or(MXError::OverFlow)?;
+    }
+    Ok(stride_data)
+}
+
+fn ten_ix(shape: &[usize], cord: &[usize]) -> Result<usize, MXError> {
+    let mut acc: usize = 0;
+    if shape.len() != cord.len() {
+        return Err(MXError::InvalidDimension);
+    }
+    for i in 0..shape.len() {
+        if cord[i] >= shape[i] {
+            return Err(MXError::InvalidData);
+        }
+    }
+    let stride = ten_stride(shape)?;
+    for i in 0..shape.len() {
+        let cords = cord[i].checked_mul(stride[i]).ok_or(MXError::OverFlow)?;
+        acc = acc.checked_add(cords).ok_or(MXError::OverFlow)?;
+    }
+    Ok(acc)
+}
+
+pub fn ten_get(tensor: &Tensor, cord: &[usize]) -> Result<f64, MXError> {
+    let ix = ten_ix(&tensor.shape, cord)?;
+    let nums = tensor.data[ix];
+    Ok(nums)
+}
+
+pub fn ten_set(tensor: &mut Tensor, cord: &[usize], value: f64) -> Result<(), MXError> {
+    let ix = ten_ix(&tensor.shape, cord)?; // position or cords of element
+    tensor.data[ix] = value; // passes value to the tensor
+    Ok(())
+}

@@ -1,8 +1,20 @@
-//use mmx::error::MXError;
-//use mmx::matrix::{mx_print, mx_req, mx_transpose};
-use mmx::rng::{State, rng_seed, rng_stat, rng_zigg, Layers, calc_layer, LAYER_COUNT};
-use mmx::plot::{plt_hist};
+// use mmx::error::MXError;
+// use mmx::matrix::{mx_print, mx_req, mx_transpose};
+// use mmx::rng::{State, rng_seed, rng_stat, rng_zigg, Layers, calc_layer, LAYER_COUNT};
+// use mmx::plot::{plt_hist};
+use mmx::tensor::{ten_get, ten_set, ten_new};
 
+fn main() {
+    let data = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
+    let shape = vec![2, 5];
+    let mut tensor = ten_new(shape, data).unwrap();
+    let value = ten_get(&tensor, &[1, 4]).unwrap();
+    println!("{}", value); // before the change
+    ten_set(&mut tensor, &[1, 4], 99.0).unwrap();
+    let value = ten_get(&tensor, &[1, 4]).unwrap();
+    println!("{}", value); // after the change
+}
+/*
 fn main(){
     // rng gen
     let mut data = vec![0.0f64; 10_000_000];
@@ -10,7 +22,7 @@ fn main(){
     let mut layer = Layers { lay_xs: [0.0f64; LAYER_COUNT + 1], lay_ys: [0.0f64; LAYER_COUNT + 1] };
     rng_seed(&mut state, 42, 54);
     calc_layer(&mut layer);
-    for i in 0..data.len() {
+    for i in 0...data.len() {
         data[i] = rng_zigg(&mut state, &mut layer);
     }
     // actual plotting
@@ -23,6 +35,7 @@ fn main(){
         Err(e) => println!("{e}"),
     }
 }
+*/
 
 /*
 fn main() {
