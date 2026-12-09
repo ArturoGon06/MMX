@@ -59,3 +59,74 @@ pub fn ten_set(tensor: &mut Tensor, cord: &[usize], value: f64) -> Result<(), MX
     tensor.data[ix] = value; // passes value to the tensor
     Ok(())
 }
+
+pub fn ten_add(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
+    if ten_a.shape != ten_b.shape {
+        return Err(MXError::InvalidDimension)
+    }
+    let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
+    for i in 0..ten_a.data.len() {
+        let sum = ten_a.data[i] + ten_b.data[i];
+        nums_c.push(sum);
+    }
+    let ten_c = Tensor {
+        shape: ten_a.shape.clone(),
+        data: nums_c,
+    };
+    Ok(ten_c)
+}
+
+pub fn ten_sub(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
+    if ten_a.shape != ten_b.shape {
+        return Err(MXError::InvalidDimension)
+    }
+    let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
+    for i in 0..ten_a.data.len() {
+        let diff = ten_a.data[i] - ten_b.data[i];
+        nums_c.push(diff);
+    }
+    let ten_c = Tensor {
+        shape: ten_a.shape.clone(),
+        data: nums_c,
+    };
+    Ok(ten_c)
+}
+
+pub fn ten_mul(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
+    if ten_a.shape != ten_b.shape {
+        return Err(MXError::InvalidDimension)
+    }
+    let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
+    for i in 0..ten_a.data.len() {
+        let product = ten_a.data[i] * ten_b.data[i];
+        nums_c.push(product);
+    }
+    let ten_c = Tensor {
+        shape: ten_a.shape.clone(),
+        data: nums_c,
+    };
+    Ok(ten_c)
+}
+
+pub fn ten_div(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
+    if ten_a.shape != ten_b.shape {
+        return Err(MXError::InvalidDimension)
+    }
+    let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
+    for i in 0..ten_a.data.len() {
+        if ten_b.data[i] == 0.0 {
+            return Err(MXError::InvalidOpt)
+        }
+        let quotient = ten_a.data[i] / ten_b.data[i];
+        nums_c.push(quotient);
+    }
+    let ten_c = Tensor {
+        shape: ten_a.shape.clone(),
+        data: nums_c,
+    };
+    Ok(ten_c)
+}
+
+pub fn ten_shape(tensor: &Tensor, new_shape: &[usize]) -> Result<Tensor, MXError> {
+    ten_new(new_shape.to_vec(), tensor.data.clone())
+}

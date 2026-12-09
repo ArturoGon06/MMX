@@ -8,7 +8,7 @@ pub enum MXError {
     EmptyData,
     OverFlow,
     InvalidData,
-    
+    InvalidOpt,
 }
 
 impl fmt::Display for MXError {
@@ -20,6 +20,7 @@ impl fmt::Display for MXError {
             MXError::EmptyData => write!(f, "Element is empty"),
             MXError::OverFlow => write!(f, "Numerical Overflow"),
             MXError::InvalidData => write!(f, "Cords Element too big compared to Shapes"),
+            MXError::InvalidOpt => write!(f, "Opt element is invalid"),
         }
     }
 }
