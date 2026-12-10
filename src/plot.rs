@@ -1,4 +1,12 @@
 use std::process::{Command};
+use crate::error::MXError;
+use crate::matrix::{mx_min_max, Matrix};
+
+pub struct Histogram {
+    pub min: f64,
+    pub max: f64,
+    pub bins: Vec<usize>,
+}
 
 fn terminal_cols() -> Result<usize, String> {
     let t_cols = Command::new("tput")
@@ -84,3 +92,61 @@ pub fn plt_hist(data: &[f64]) -> Result<(), String> {
     }
     Ok(())
 }
+
+pub fn plt_hmap(matrix: &Matrix) -> Result<Matrix, MXError> {
+    let (min, max) = mx_min_max(matrix)?;
+    if min == max {
+        Err(MXError::ZeroRange)?;
+    }
+    let mut mx = matrix.clone();
+    let range = max - min;
+    if !range.is_finite() {
+        return Err(MXError::OverFlow);
+    }
+    for i in 0..matrix.nums.len() {
+        let x = matrix.nums[i];
+        let result = (x - min) / (range);
+        mx.nums[i] = result;
+    }
+    Ok(mx)
+}
+pub fn plt_shist(min: f64, max: f64, bins: usize) -> Result<Histogram, MXError> {
+    let range = max - min;
+    if !min.is_finite() || !max.is_finite() {
+        return Err(MXError::NonFiniteValue);
+    }
+    if max <= min {
+        return Err(MXError::InvalidRange);
+    }
+    if !range.is_finite() {
+        return Err(MXError::OverFlow);
+    }
+    if bins == 0 {
+        return Err(MXError::InvalidData);
+    }
+    let hist = Histogram{
+        min,
+        max,
+        bins: vec![0; bins],
+    };
+    Ok(hist)
+}
+pub fn plt_shist_add(histogram: &mut Histogram, nums: f64) -> Result<(), MXError> {
+    if !nums.is_finite() {
+        return Err(MXError::NonFiniteValue);
+    }
+    if nums < histogram.min || nums > histogram.max {
+        return Err(MXError::InvalidData);
+    }
+    let mut ix = ((nums - histogram.min) / (histogram.max - histogram.min) * histogram.bins.len() as f64) as usize;
+    if ix == histogram.bins.len() {
+        ix = histogram.bins.len() - 1;
+    }
+    histogram.bins[ix] = histogram.bins[ix].checked_add(1).ok_or(MXError::OverFlow)?;
+    Ok(())
+}
+
+pub fn plt_shist_reset(histogram: &mut Histogram) {
+    histogram.bins.fill(0);
+}
+

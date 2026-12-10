@@ -11,6 +11,7 @@ fn mx_get(row_ix: usize, col_ix: usize, matrix: &Matrix) -> f64 {
     matrix.nums[mx_ix]
 
 }
+#[derive(Clone)]
 pub struct Matrix {
     pub rows: usize,
     pub cols: usize,
@@ -184,34 +185,44 @@ pub fn mx_id(rows: usize, cols: usize) -> Result<Matrix, MXError> {
 }
 
 pub fn mx_inspect (matrix: &Matrix) {
+    let mi_b = (matrix.nums.len() as f64 * 8.0) / 1024.0 / 1024.0;
     println!("Number of rows: {}", matrix.rows);
     println!("Number of columns: {}", matrix.cols);
     println!("Number of elements: {}", matrix.nums.len());
-    let mi_b = (matrix.nums.len() as f64 * 8.0) / 1024.0 / 1024.0;
     println!("Data size: {mi_b}MiB");
-    let mut x_min = f64::INFINITY;
-    let mut x_max = f64::NEG_INFINITY;
-    let sample = matrix.nums.len();
-    for i in 0..sample {
-        let val: f64 = matrix.nums[i];
-        if val < x_min {
-            x_min = val;
+    match mx_min_max(matrix) {
+        Ok((min, max)) => {
+            println!("Min: {min} | Max: {max}")
         }
-        if val > x_max {
-            x_max = val;
-        }
-    }
-    if matrix.nums.is_empty() {
-        println!("Empty matrix");
-    } else {
-        println!("x_min: {}", x_min);
-        println!("x_max: {}", x_max);
+        Err(e) => println!("{e}"),
     }
 }
 
 pub fn mx_transpose(matrix: &mut Matrix) {
     std::mem::swap(&mut matrix.row_stride, &mut matrix.col_stride);
     std::mem::swap(&mut matrix.rows, &mut matrix.cols);
+}
+
+pub fn mx_min_max(matrix: &Matrix) -> Result<(f64, f64), MXError> {
+    if matrix.nums.is_empty() {
+        return Err(MXError::EmptyData);
+    }
+    let mut min = f64::INFINITY;
+    let mut max = f64::NEG_INFINITY;
+    let sample = matrix.nums.len();
+    for i in 0..sample {
+        let val: f64 = matrix.nums[i];
+        if !val.is_finite() {
+            return Err(MXError::NonFiniteValue);
+        }
+        if val < min {
+            min = val;
+        }
+        if val > max {
+            max = val;
+        }
+    }
+    Ok((min, max))
 }
 
 #[cfg(test)]

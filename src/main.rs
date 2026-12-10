@@ -1,11 +1,12 @@
-use mmx::error::MXError;
 // use mmx::error::MXError;
-// use mmx::matrix::{mx_print, mx_req, mx_transpose};
+// use mmx::matrix::{mx_inspect, mx_req};
 // use mmx::rng::{State, rng_seed, rng_stat, rng_zigg, Layers, calc_layer, LAYER_COUNT};
-// use mmx::plot::{plt_hist};
-use mmx::tensor::{ten_shape, ten_new};
+// use mmx::plot::{plt_shist_reset, plt_shist, plt_shist_add};
+// use mmx::tensor::{ten_shape, ten_new};
 
-
+fn main() {
+    //
+}
 /*fn main() {
     let data = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
     let shape = vec![2, 5];
@@ -18,7 +19,7 @@ use mmx::tensor::{ten_shape, ten_new};
 }
  */
 
-fn main() -> Result<(), MXError> {
+/*fn main() -> Result<(), MXError> {
     let data = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0];
     let shape = vec![2, 3, 4];
     let ten_a = ten_new(shape, data)?;
@@ -28,6 +29,7 @@ fn main() -> Result<(), MXError> {
     println!("Data: {:?}", ten_b.data);
     Ok(())
 }
+*/
 
 /*fn main() -> Result<(), MXError> {
     let data = vec![-2.0, 3.0];

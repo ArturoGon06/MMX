@@ -9,6 +9,8 @@ pub enum MXError {
     OverFlow,
     InvalidData,
     InvalidOpt,
+    ZeroRange,
+    InvalidRange
 }
 
 impl fmt::Display for MXError {
@@ -21,6 +23,8 @@ impl fmt::Display for MXError {
             MXError::OverFlow => write!(f, "Numerical Overflow"),
             MXError::InvalidData => write!(f, "Cords Element too big compared to Shapes"),
             MXError::InvalidOpt => write!(f, "Opt element is invalid"),
+            MXError::ZeroRange => write!(f, "Cannot normalize a zero-width range"),
+            MXError::InvalidRange => write!(f, "Cannot normalize a negative-width range"),
         }
     }
 }
