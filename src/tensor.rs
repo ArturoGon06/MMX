@@ -1,8 +1,17 @@
 use crate::error::MXError;
 
 pub struct Tensor {
-    pub shape: Vec<usize>,
-    pub data: Vec<f64>,
+    shape: Vec<usize>,
+    data: Vec<f64>,
+}
+
+impl Tensor {
+    pub fn shape(&self) -> &[usize] {
+        &self.shape
+    }
+    pub fn data(&self) -> &[f64] {
+        &self.data
+    }
 }
 
 pub fn ten_new(shape: Vec<usize>, data: Vec<f64>) -> Result<Tensor, MXError> {
@@ -13,10 +22,7 @@ pub fn ten_new(shape: Vec<usize>, data: Vec<f64>) -> Result<Tensor, MXError> {
     if acc != data.len() {
         return Err(MXError::InvalidElementCount);
     }
-    let ten = Tensor {
-        shape,
-        data,
-    };
+    let ten = Tensor { shape, data };
     Ok(ten)
 }
 
@@ -62,7 +68,7 @@ pub fn ten_set(tensor: &mut Tensor, cord: &[usize], value: f64) -> Result<(), MX
 
 pub fn ten_add(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
     if ten_a.shape != ten_b.shape {
-        return Err(MXError::InvalidDimension)
+        return Err(MXError::InvalidDimension);
     }
     let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
     for i in 0..ten_a.data.len() {
@@ -78,7 +84,7 @@ pub fn ten_add(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
 
 pub fn ten_sub(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
     if ten_a.shape != ten_b.shape {
-        return Err(MXError::InvalidDimension)
+        return Err(MXError::InvalidDimension);
     }
     let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
     for i in 0..ten_a.data.len() {
@@ -94,7 +100,7 @@ pub fn ten_sub(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
 
 pub fn ten_mul(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
     if ten_a.shape != ten_b.shape {
-        return Err(MXError::InvalidDimension)
+        return Err(MXError::InvalidDimension);
     }
     let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
     for i in 0..ten_a.data.len() {
@@ -110,12 +116,12 @@ pub fn ten_mul(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
 
 pub fn ten_div(ten_a: &Tensor, ten_b: &Tensor) -> Result<Tensor, MXError> {
     if ten_a.shape != ten_b.shape {
-        return Err(MXError::InvalidDimension)
+        return Err(MXError::InvalidDimension);
     }
     let mut nums_c: Vec<f64> = Vec::with_capacity(ten_a.data.len());
     for i in 0..ten_a.data.len() {
         if ten_b.data[i] == 0.0 {
-            return Err(MXError::InvalidOpt)
+            return Err(MXError::InvalidOpt);
         }
         let quotient = ten_a.data[i] / ten_b.data[i];
         nums_c.push(quotient);

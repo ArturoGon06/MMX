@@ -1,6 +1,45 @@
-use crate::rng::{rng_fn, State};
-use crate::error::{MXError};
+use crate::error::MXError;
+use crate::rng::{State, rng_fn};
 
+#[derive(Clone)]
+pub struct Matrix {
+    rows: usize,
+    cols: usize,
+    nums: Vec<f64>,
+    row_stride: usize,
+    col_stride: usize,
+}
+
+impl Matrix {
+    pub fn rows(&self) -> usize {
+        self.rows
+    }
+
+    pub fn cols(&self) -> usize {
+        self.cols
+    }
+    pub fn nums(&self) -> &[f64] {
+        &self.nums
+    }
+    pub fn row_stride(&self) -> usize {
+        self.row_stride
+    }
+
+    pub fn col_stride(&self) -> usize {
+        self.col_stride
+    }
+}
+
+pub(crate) fn mx_set_raw(matrix: &mut Matrix, ix: usize, value: f64) -> Result<(), MXError> {
+    if ix >= matrix.nums.len() {
+        return Err(MXError::InvalidRange);
+    }
+    if !value.is_finite() {
+        return Err(MXError::NonFiniteValue);
+    }
+    matrix.nums[ix] = value;
+    Ok(())
+}
 fn mx_ix(row_ix: usize, col_ix: usize, matrix: &Matrix) -> usize {
     let mx_ix: usize = row_ix * matrix.row_stride + col_ix * matrix.col_stride;
     mx_ix
@@ -9,15 +48,6 @@ fn mx_ix(row_ix: usize, col_ix: usize, matrix: &Matrix) -> usize {
 fn mx_get(row_ix: usize, col_ix: usize, matrix: &Matrix) -> f64 {
     let mx_ix = mx_ix(row_ix, col_ix, matrix);
     matrix.nums[mx_ix]
-
-}
-#[derive(Clone)]
-pub struct Matrix {
-    pub rows: usize,
-    pub cols: usize,
-    pub nums: Vec<f64>,
-    pub row_stride: usize,
-    pub col_stride: usize,
 }
 
 pub fn mx_print(matrix: &Matrix, precision: usize) {
@@ -28,8 +58,8 @@ pub fn mx_print(matrix: &Matrix, precision: usize) {
             length = len;
         }
     }
-    for i in 0..matrix.rows{
-        for j in 0..matrix.cols{
+    for i in 0..matrix.rows {
+        for j in 0..matrix.cols {
             let ix = mx_ix(i, j, matrix);
             print!("{:>length$.precision$} ", matrix.nums[ix]);
         }
@@ -38,18 +68,18 @@ pub fn mx_print(matrix: &Matrix, precision: usize) {
 }
 /// Creates a matrix from a vector of float ints,
 /// automatically choosing dimensions closest to a square.
-pub fn mx_org (nums: Vec<f64>) -> Matrix {
+pub fn mx_org(nums: Vec<f64>) -> Matrix {
     let vec_len = nums.len();
     let mut rows = 0;
     let mut cols = vec_len;
-    for i in 1..=vec_len.isqrt(){
+    for i in 1..=vec_len.isqrt() {
         if vec_len % i > 0 {
             continue;
         }
         let potential_cols = vec_len / i;
         rows = i;
         cols = potential_cols;
-    };
+    }
     let matrix = Matrix {
         nums,
         rows,
@@ -67,11 +97,12 @@ pub fn mx_org (nums: Vec<f64>) -> Matrix {
 /// 5. Perform multiplication X
 /// 6. Construct the new matrix X
 /// 7. Return the new matrix X
-pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError>{
+pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
     if mx_a.cols != mx_b.rows {
         return Err(MXError::InvalidDimension);
     }
-    let mut nums_c: Vec<f64> = vec!(0.0; mx_a.rows * mx_b.cols);
+    let nums = mx_a.rows.checked_mul(mx_b.cols).ok_or(MXError::OverFlow)?;
+    let mut nums_c: Vec<f64> = vec![0.0; nums];
     let rows_c = mx_a.rows;
     let cols_c = mx_b.cols;
     // i is rows of mx_a and result of mx_c
@@ -94,7 +125,7 @@ pub fn mx_mul(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError>{
     Ok(mx_c)
 }
 
-pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
+pub fn mx_add(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
     if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
         return Err(MXError::InvalidDimension);
     }
@@ -112,10 +143,10 @@ pub fn mx_add (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
         row_stride: mx_a.cols,
         col_stride: 1,
     };
-Ok(mx_c)
+    Ok(mx_c)
 }
 
-pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
+pub fn mx_sub(mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
     if mx_a.rows != mx_b.rows || mx_a.cols != mx_b.cols {
         return Err(MXError::InvalidDimension);
     }
@@ -137,7 +168,8 @@ pub fn mx_sub (mx_a: &Matrix, mx_b: &Matrix) -> Result<Matrix, MXError> {
 }
 
 pub fn mx_req(rows: usize, cols: usize, nums: Vec<f64>) -> Result<Matrix, MXError> {
-    if rows * cols != nums.len() {
+    let product = rows.checked_mul(cols).ok_or(MXError::OverFlow)?;
+    if product != nums.len() {
         return Err(MXError::InvalidElementCount);
     }
     for num in &nums {
@@ -156,19 +188,18 @@ pub fn mx_req(rows: usize, cols: usize, nums: Vec<f64>) -> Result<Matrix, MXErro
 }
 
 pub fn mx_rand(rows: usize, cols: usize, state: &mut State) -> Result<Matrix, MXError> {
-    let nums = rows * cols;
+    let nums = rows.checked_mul(cols).ok_or(MXError::OverFlow)?;
     let mut mx_a: Vec<f64> = vec![];
     for _i in 0..nums {
-        mx_a.push(rng_fn(state, 12));
+        mx_a.push(rng_fn(state, 12)?);
     }
     mx_req(rows, cols, mx_a)
 }
 
 pub fn mx_zero(rows: usize, cols: usize) -> Result<Matrix, MXError> {
-    let nums = rows * cols;
+    let nums = rows.checked_mul(cols).ok_or(MXError::OverFlow)?;
     let mx_a: Vec<f64> = vec![0.0; nums];
     mx_req(rows, cols, mx_a)
-
 }
 
 pub fn mx_id(rows: usize, cols: usize) -> Result<Matrix, MXError> {
@@ -184,7 +215,7 @@ pub fn mx_id(rows: usize, cols: usize) -> Result<Matrix, MXError> {
     Ok(mx_a)
 }
 
-pub fn mx_inspect (matrix: &Matrix) {
+pub fn mx_inspect(matrix: &Matrix) {
     let mi_b = (matrix.nums.len() as f64 * 8.0) / 1024.0 / 1024.0;
     println!("Number of rows: {}", matrix.rows);
     println!("Number of columns: {}", matrix.cols);
@@ -225,10 +256,22 @@ pub fn mx_min_max(matrix: &Matrix) -> Result<(f64, f64), MXError> {
     Ok((min, max))
 }
 
+pub fn mx_set(matrix: &mut Matrix, row: usize, col: usize, value: f64) -> Result<(), MXError> {
+    if row >= matrix.rows || col >= matrix.cols {
+        return Err(MXError::InvalidRange);
+    }
+    if !value.is_finite() {
+        return Err(MXError::NonFiniteValue);
+    }
+    let ix = mx_ix(row, col, matrix);
+    matrix.nums[ix] = value;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::rng::rng_seed;
     use super::*;
+    use crate::rng::rng_seed;
     #[test]
     fn test_mx_mul_rectangles() -> Result<(), MXError> {
         let a = mx_req(3, 2, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0])?;
@@ -236,7 +279,12 @@ mod tests {
         let c = mx_mul(&a, &b)?;
         assert_eq!(c.rows, 3);
         assert_eq!(c.cols, 4);
-        assert_eq!(c.nums, vec![11.0, 14.0, 17.0, 20.0, 23.0, 30.0, 37.0, 44.0, 35.0, 46.0, 57.0, 68.0]);
+        assert_eq!(
+            c.nums,
+            vec![
+                11.0, 14.0, 17.0, 20.0, 23.0, 30.0, 37.0, 44.0, 35.0, 46.0, 57.0, 68.0
+            ]
+        );
         Ok(())
     }
 
@@ -260,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn test_mx_add () -> Result<(), MXError> {
+    fn test_mx_add() -> Result<(), MXError> {
         let a = mx_req(2, 2, vec![2.0, 9.0, 3.0, 7.0])?;
         let b = mx_req(2, 2, vec![1.0, 2.0, 3.0, 4.0])?;
         let c = mx_add(&a, &b)?;
@@ -293,7 +341,7 @@ mod tests {
     fn test_mx_sub_invalid_dimensions() -> Result<(), MXError> {
         let a = mx_req(2, 3, vec![2.0, 9.0, 3.0, 7.0, 9.0, 4.0])?;
         let b = mx_req(3, 2, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0])?;
-        assert_eq!(mx_add(&a, &b).err(), Some(MXError::InvalidDimension));
+        assert_eq!(mx_sub(&a, &b).err(), Some(MXError::InvalidDimension));
         Ok(())
     }
 
@@ -309,15 +357,23 @@ mod tests {
     #[test]
     fn test_mx_req_invalid_element_count() {
         assert!(mx_req(3, 2, vec![3.0, 7.0, 9.0, 4.0]).is_err());
-        assert_eq!(mx_req(3, 2, vec![3.0, 7.0, 9.0, 4.0]).err(), Some(MXError::InvalidElementCount));
+        assert_eq!(
+            mx_req(3, 2, vec![3.0, 7.0, 9.0, 4.0]).err(),
+            Some(MXError::InvalidElementCount)
+        );
     }
 
     #[test]
     fn test_mx_org_valid() {
-        let a = mx_org(vec![2.0, 9.0, 3.0, 7.0, 9.0, 4.0, 6.0, 8.0, 9.0, 11.0, 43.0, 7.0]);
+        let a = mx_org(vec![
+            2.0, 9.0, 3.0, 7.0, 9.0, 4.0, 6.0, 8.0, 9.0, 11.0, 43.0, 7.0,
+        ]);
         assert_eq!(a.rows, 3);
         assert_eq!(a.cols, 4);
-        assert_eq!(a.nums, vec![2.0, 9.0, 3.0, 7.0, 9.0, 4.0, 6.0, 8.0, 9.0, 11.0, 43.0, 7.0]);
+        assert_eq!(
+            a.nums,
+            vec![2.0, 9.0, 3.0, 7.0, 9.0, 4.0, 6.0, 8.0, 9.0, 11.0, 43.0, 7.0]
+        );
     }
 
     #[test]
@@ -337,9 +393,9 @@ mod tests {
     }
 
     #[test]
-    fn test_mx_req_non_infinite(){
+    fn test_mx_req_non_infinite() {
         let nan: [f64; 3] = [f64::NAN, f64::NEG_INFINITY, f64::INFINITY];
-        for i in  0..nan.len() {
+        for i in 0..nan.len() {
             let mx_a: Vec<f64> = vec![1.0, 2.0, nan[i], 4.0];
             let result = mx_req(2, 2, mx_a);
             assert_eq!(result.err(), Some(MXError::NonFiniteValue));
@@ -353,22 +409,22 @@ mod tests {
         let mx_a = mx_rand(3, 4, &mut state)?;
         assert_eq!(mx_a.rows, 3);
         assert_eq!(mx_a.cols, 4);
-        assert_eq!(mx_a.nums.len(),12);
+        assert_eq!(mx_a.nums.len(), 12);
         Ok(())
     }
 
     #[test]
     fn test_mx_zero() -> Result<(), MXError> {
-        let mx_a = mx_zero(3,4)?;
+        let mx_a = mx_zero(3, 4)?;
         assert_eq!(mx_a.rows, 3);
         assert_eq!(mx_a.cols, 4);
-        assert_eq!(mx_a.nums.len(),12);
+        assert_eq!(mx_a.nums.len(), 12);
         Ok(())
     }
 
     #[test]
     fn test_mx_id_valid() -> Result<(), MXError> {
-        let mx_a = mx_id(3,3)?;
+        let mx_a = mx_id(3, 3)?;
         assert_eq!(mx_a.rows, 3);
         assert_eq!(mx_a.cols, 3);
         assert_eq!(mx_a.nums, vec![1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]);
@@ -377,7 +433,7 @@ mod tests {
 
     #[test]
     fn test_mx_id_invalid() -> Result<(), MXError> {
-        let mx_a = mx_id(3,4);
+        let mx_a = mx_id(3, 4);
         assert!(mx_a.is_err());
         Ok(())
     }
@@ -403,7 +459,6 @@ mod tests {
         assert_eq!(mx_c.cols, 2);
         assert_eq!(mx_c.nums, vec![2.0, 6.0, 5.0, 9.0, 8.0, 12.0]);
         Ok(())
-
     }
     #[test]
     fn test_mx_transpose_sub() -> Result<(), MXError> {
@@ -415,7 +470,6 @@ mod tests {
         assert_eq!(mx_c.cols, 2);
         assert_eq!(mx_c.nums, vec![0.0, 2.0, -1.0, 1.0, -2.0, 0.0]);
         Ok(())
-
     }
 
     #[test]

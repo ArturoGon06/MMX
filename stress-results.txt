@@ -1,0 +1,61 @@
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running `target/release/stress`
+MMX v0.1.0 baseline | release=true | usize=64 bits
+
+=== Matrix multiplication ===
+  128 x 128: 1.929 ms
+  256 x 256: 11.676 ms
+  512 x 512: 82.941 ms
+  1024 x 1024: 494.651 ms
+PASS
+
+=== Transpose and matrix arithmetic ===
+  1M transposes: 2.721 ms
+PASS
+
+=== Tensor arithmetic and access ===
+  add: 2.678 ms
+  sub: 1.894 ms
+  mul: 1.357 ms
+  div: 2.005 ms
+  1M indexed reads: 11.378 ms
+  1M indexed writes: 11.408 ms
+  reshape: 0.900 ms
+PASS
+
+=== Uniform RNG ===
+  10M uniform samples: 10.379 ms
+  mean=0.50013398
+PASS
+
+=== Ziggurat and statistics ===
+  layer initialization: 0.188 ms
+  10M normal samples: 92.610 ms
+Range is: [-5.6, 5.3] | Mean: 0.000 | Std: 1.000 | Var: 1.000 | Kurt: -0.000
+  statistics: 14.820 ms
+  mean=0.00015656 variance=0.99952750 excess kurtosis=-0.00036755
+PASS
+
+=== Streaming histogram ===
+  10M insertions: 26.203 ms
+  counter storage: 800 bytes
+PASS
+
+=== Heatmap ===
+  2048 x 2048 normalization: 7.931 ms
+PASS
+
+=== Invalid inputs ===
+PASS
+
+=== Known issue: matrix dimension overflow ===
+PASS
+
+=== Known issue: malformed histogram ===
+
+thread 'main' (1720055) panicked at src/plot.rs:145:40:
+index out of bounds: the len is 0 but the index is 18446744073709551615
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL: panic/assertion
+
+SUMMARY: 9/10 groups passed

@@ -10,7 +10,8 @@ pub enum MXError {
     InvalidData,
     InvalidOpt,
     ZeroRange,
-    InvalidRange
+    InvalidRange,
+    CommandFailed,
 }
 
 impl fmt::Display for MXError {
@@ -25,6 +26,7 @@ impl fmt::Display for MXError {
             MXError::InvalidOpt => write!(f, "Opt element is invalid"),
             MXError::ZeroRange => write!(f, "Cannot normalize a zero-width range"),
             MXError::InvalidRange => write!(f, "Cannot normalize a negative-width range"),
+            MXError::CommandFailed => write!(f, "Command execution failed"),
         }
     }
 }
